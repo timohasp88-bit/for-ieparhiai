@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Кинешемская епархия — Путеводитель и Помощник</title>
+  <script src="https://telegram.org"></script>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f6f0;
+      --card: #ffffff;
+      --primary: #1e3a5f;
+      --gold: #c59b27;
+      --gold-light: #f5ebd1;
+      --text: #2c2a29;
+      --muted: #6e6a66;
+      --border: #e6dfd1;
+      --success: #2e7d32;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+
+    /* Шапка */
+    header {
+      background: linear-gradient(135deg, #162d4c 0%, #244775 100%);
+      color: #fff;
+      padding: 18px 16px 20px;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(22, 45, 76, 0.2);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .eparchy-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #fffdf7;
+    }
+    .eparchy-sub {
+      font-size: 0.74rem;
+      color: #d6e2f0;
+      margin-top: 2px;
+    }
+    .role-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(197, 155, 39, 0.6);
+      color: #f9e7b2;
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .role-btn.active {
+      background: var(--gold);
+      color: #162d4c;
+    }
+
+    /* Контейнер и вкладки */
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sec-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .sec-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Карточка храма */
+    .temple-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .temple-badge {
+      display: inline-block;
+      background: var(--gold-light);
+      color: #8a6810;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    .temple-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .temple-addr {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 4px 0 10px;
+    }
+    .temple-text {
+      font-size: 0.83rem;
+      color: #3d3a37;
+      margin-bottom: 12px;
+    }
+
+    /* Аудиогид блок */
+    .audio-box {
+      background: #f4f7fb;
+      border: 1px solid #dbe5f1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .audio-info {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .audio-info span {
+      display: block;
+      font-weight: 400;
+      font-size: 0.69rem;
+      color: var(--muted);
+    }
+    .btn-audio {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-audio.playing {
+      background: #b91c1c;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-outline {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Формы и кнопки */
+    .box-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+    label:first-child { margin-top: 0; }
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      background: #fcfbf8;
+      color: var(--text);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .type-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .type-btn {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fcfbf8;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .type-btn.active.health {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .type-btn.active.repose {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      color: #1e1b4b;
+    }
+
+    .btn-main {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e3a5f 0%, #2b548a 100%);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.25);
+    }
+
+    /* Расписание */
+    .sched-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      gap: 10px;
+    }
+    .sched-item:last-child { border-bottom: none; }
+    .sched-time {
+      background: var(--gold-light);
+      color: #7c5c0b;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* Нижнее меню */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 10px;
+      z-index: 60;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-btn span.ico { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Модалка QR */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 20px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+    }
+    .toast {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e3a5f;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Готово!</div>
+
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="eparchy-title">Кинешемская епархия</div>
+        <div class="eparchy-sub">Путеводитель, аудиогид и помощник прихожанина</div>
+      </div>
+      <button class="role-btn" id="roleToggleBtn">🕯 Настоятелю</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Вкладка 1: Путеводитель и Аудиогид -->
+    <section class="section active" id="sec-guide">
+      <h2 class="sec-heading">Святыни и аудиогид</h2>
+      <p class="sec-desc">Нажмите «Слушать гид» у любого храма или откройте QR-код для паломников</p>
+      <div id="templesList"></div>
+    </section>
+
+    <!-- Вкладка 2: Расписание и Помощник -->
+    <section class="section" id="sec-schedule">
+      <h2 class="sec-heading">Расписание богослужений</h2>
+      <p class="sec-desc">Актуальное время ближайших служб в храмах епархии</p>
+
+      <!-- Панель настоятеля (появляется по кнопке в шапке) -->
+      <div class="box-panel" id="priestPanel" style="display:none; border-color: var(--gold); background: #fffdf7;">
+        <div style="font-weight:700; color:var(--primary); font-size:0.86rem; margin-bottom:6px;">
+          🕯 Быстрое обновление расписания (Режим настоятеля)
+        </div>
+        <label>Выберите храм:</label>
+        <select id="priestTempleSelect"></select>
+        <label>Ближайшая служба (день и время):</label>
+        <input type="text" id="priestTimeInput" placeholder="Например: Завтра, 08:00 — Божественная литургия" />
+        <button class="btn-main" id="saveSchedBtn">Обновить расписание</button>
+      </div>
+
+      <div class="box-panel" id="scheduleList"></div>
+
+      <div class="box-panel">
+        <div style="font-weight:700; color:var(--primary); font-size:0.9rem; margin-bottom:4px;">
+          📖 Православный календарь на сегодня
+        </div>
+        <div id="todayCalendar" style="font-size:0.8rem; color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <!-- Вкладка 3: Записки и Вопрос батюшке -->
+    <section class="section" id="sec-notes">
+      <h2 class="sec-heading">Подать записку</h2>
+      <p class="sec-desc">Имена передаются в выбранный храм для поминовения на богослужении</p>
+
+      <div class="box-panel">
+        <div class="type-switch">
+          <button class="type-btn active health" id="btnHealth">❤️ О здравии</button>
+          <button class="type-btn repose" id="btnRepose">🕯 О упокоении</button>
+        </div>
+
+        <label>Храм Кинешемской епархии:</label>
+        <select id="noteTempleSelect"></select>
+
+        <label>Вид требы:</label>
+        <select id="noteTreba">
+          <option value="Обычная записка (Проскомидия)">Обычная записка (Проскомидия)</option>
+          <option value="Молебен / Панихида">Молебен / Панихида</option>
+          <option value="Сорокоуст">Сорокоуст</option>
+        </select>
+
+        <label>Имена (в родительном падеже, каждое с новой строки):</label>
+        <textarea id="noteNames" placeholder="Например:&#10;Сергия&#10;Анны&#10;младенца Иоанна"></textarea>
+
+        <button class="btn-main" id="sendNoteBtn">Сформировать и передать записку ✉️</button>
+      </div>
+
+      <h2 class="sec-heading" style="margin-top:18px;">Вопрос священнику</h2>
+      <p class="sec-desc">Задайте духовный вопрос или уточните время крещения и венчания</p>
+      <div class="box-panel">
+        <textarea id="questionText" placeholder="Напишите ваш вопрос дежурному священнику..."></textarea>
+        <button class="btn-main" id="sendQuestionBtn" style="background: linear-gradient(135deg, #8a6810, #c59b27);">Отправить вопрос</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Нижняя навигация -->
+  <nav>
+    <button class="nav-btn active" data-target="sec-guide">
+      <span class="ico">🏛</span>
+      <span>Путеводитель</span>
+    </button>
+    <button class="nav-btn" data-target="sec-schedule">
+      <span class="ico">🕰</span>
+      <span>Расписание</span>
+    </button>
+    <button class="nav-btn" data-target="sec-notes">
+      <span class="ico">📜</span>
+      <span>Записки и чат</span>
+    </button>
+  </nav>
+
+  <!-- Модальное окно с QR-кодом для таблички на храм -->
+  <div class="modal" id="qrModal">
+    <div class="modal-card">
+      <div style="font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:700; color:var(--primary);" id="qrTitle">QR-код храма</div>
+      <p style="font-size:0.75rem; color:var(--muted); margin:6px 0 12px;">
+        Распечатайте этот код и разместите у входа в храм: при наведении камеры сразу откроется аудиогид.
+      </p>
+      <img id="qrImg" src="" alt="QR код" style="width:190px; height:190px; border-radius:12px; border:1px solid var(--border);" />
+      <button class="btn-main" id="closeQrBtn" style="margin-top:14px;">Закрыть</button>
+    </div>
+  </div>
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const defaultTemples = [
+      {
+        id: "trinity",
+        blagochinie: "Кинешемское городское благочиние",
+        name: "Троицко-Успенский кафедральный собор",
+        address: "г. Кинешма, пл. Советская, д. 2",
+        coords: "57.4447,42.1489",
+        schedule: "Ежедневно: 08:00 — Литургия, 17:00 — Вечернее богослужение",
+        story: "Главный кафедральный собор Кинешемской епархии, возвышающийся на высоком берегу Волги. Комплекс объединяет летний Троицкий собор 1838 года и зимний Успенский собор 1745 года с величественной пятиярусной колокольней. Здесь хранятся чтимые святыни земли Кинешемской, включая список Феодоровской иконы Божией Матери.",
+        audioFile: ""
+      },
+      {
+        id: "ascension",
+        blagochinie: "Кинешемское городское благочиние",
+        name: "Храм Вознесения Господня",
+        address: "г. Кинешма, ул. Советская, д. 43",
+        coords: "57.4418,42.1592",
+        schedule: "Сб: 17:00 — Всенощное бдение; Вс: 08:30 — Литургия",
+        story: "Один из древнейших каменных храмов Кинешмы, построенный в 1779 году на средства прихожан на месте прежней деревянной церкви. Храм знаменит своей уникальной архитектурой с элементами нарышкинского барокко и тем, что не закрывался даже в самые трудные годы двадцатого столетия, сохранив молитвенную преемственность.",
+        audioFile: ""
+      },
+      {
+        id: "sretensky",
+        blagochinie: "Кинешемское городское благочиние",
+        name: "Храм Сретения Господня",
+        address: "г. Кинешма, ул. Рылевская, д. 1",
+        coords: "57.4465,42.1354",
+        schedule: "Пт: 17:00 — Вечерняя служба; Сб и Вс: 08:00 — Литургия",
+        story: "Уютный белокаменный храм у слияния рек Кинешемки и Волги, возведённый в 1779 году. Его стройный силуэт с шатровой колокольней встречает всех, кто въезжает в исторический центр города. В храме царит особая тихая, семейная атмосфера, а приход активно ведёт социальную и просветительскую работу.",
+        audioFile: ""
+      },
+      {
+        id: "zavolzhsk",
+        blagochinie: "Заволжское благочиние",
+        name: "Богоявленский храм (г. Заволжск)",
+        address: "г. Заволжск, ул. Фрунзе, д. 1",
+        coords: "57.4682,42.1381",
+        schedule: "Сб: 16:00 — Всенощное бдение; Вс: 08:30 — Божественная литургия",
+        story: "Величественный храм на левом берегу Волги напротив Кинешмы, построенный в 1779 году в стиле классицизма с высокой колокольней. Храм связан с памятью святых новомучеников и исповедников земли Ивановской и является духовным центром Заволжского благочиния.",
+        audioFile: ""
+      }
+    ];
+
+    let temples = JSON.parse(localStorage.getItem("kineshma_temples_v1")) || defaultTemples;
+
+    const templesList = document.getElementById("templesList");
+    const scheduleList = document.getElementById("scheduleList");
+    const priestTempleSelect = document.getElementById("priestTempleSelect");
+    const noteTempleSelect = document.getElementById("noteTempleSelect");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2600);
+    }
+
+    function renderAll() {
+      templesList.innerHTML = "";
+      scheduleList.innerHTML = "";
+      priestTempleSelect.innerHTML = "";
+      noteTempleSelect.innerHTML = "";
+
+      temples.forEach((t, idx) => {
+        const card = document.createElement("div");
+        card.className = "temple-card";
+        card.id = "temple-" + t.id;
+        card.innerHTML = `
+          <div class="temple-badge">${t.blagochinie}</div>
+          <div class="temple-name">${t.name}</div>
+          <div class="temple-addr">📍 ${t.address}</div>
+          <div class="temple-text">${t.story}</div>
+          <div class="audio-box">
+            <div class="audio-info">
+              🎧 Аудиоэкскурсия по храму
+              <span>Голосовой рассказ об истории и святынях</span>
+            </div>
+            <button class="btn-audio" data-idx="${idx}">▶️ Слушать гид</button>
+          </div>
+          <div class="card-actions">
+            <a class="btn-outline" href="https://yandex.ru{t.coords.split(',')[1]},${t.coords.split(',')[0]}&z=16&l=map" target="_blank">🗺 Маршрут</a>
+            <button class="btn-outline btn-qr" data-idx="${idx}">📱 QR-код храма</button>
+          </div>
+        `;
+        templesList.appendChild(card);
+
+        const sItem = document.createElement("div");
+        sItem.className = "sched-item";
+        sItem.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:0.84rem; color:var(--primary);">${t.name}</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:2px;">${t.schedule}</div>
+          </div>
+          <div class="sched-time">Службы</div>
+        `;
+        scheduleList.appendChild(sItem);
+
+        const opt1 = new Option(t.name, t.id);
+        const opt2 = new Option(t.name, t.id);
+        priestTempleSelect.add(opt1);
+        noteTempleSelect.add(opt2);
+      });
+
+      attachAudioHandlers();
+      attachQrHandlers();
+    }
+    let currentBtn = null;
+    let currentAudio = null;
+
+    function stopAllAudio() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (currentBtn) {
+        currentBtn.textContent = "▶️ Слушать гид";
+        currentBtn.classList.remove("playing");
+        currentBtn = null;
+      }
+    }
+
+    function attachAudioHandlers() {
+      document.querySelectorAll(".btn-audio").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = btn.getAttribute("data-idx");
+          const temple = temples[idx];
+
+          if (currentBtn === btn) {
+            stopAllAudio();
+            return;
+          }
+          stopAllAudio();
+          currentBtn = btn;
+          btn.textContent = "⏹ Остановить";
+          btn.classList.add("playing");
+
+          if (temple.audioFile) {
+            currentAudio = new Audio(temple.audioFile);
+            currentAudio.play().catch(() => {
+              speakText(temple.name + ". " + temple.story);
+            });
+            currentAudio.onended = stopAllAudio;
+          } else {
+            speakText(temple.name + ". " + temple.story);
+          }
+        });
+      });
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Озвучка не поддерживается на этом устройстве");
+        stopAllAudio();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ru-RU";
+      utter.rate = 0.96;
+      utter.onend = stopAllAudio;
+      window.speechSynthesis.speak(utter);
+    }
+
+    const qrModal = document.getElementById("qrModal");
+    const qrImg = document.getElementById("qrImg");
+    const qrTitle = document.getElementById("qrTitle");
+
+    function attachQrHandlers() {
+      document.querySelectorAll(".btn-qr").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = temples[btn.getAttribute("data-idx")];
+          const baseUrl = window.location.href.split("#")[0];
+          const deepLink = encodeURIComponent(baseUrl + "#temple-" + t.id);
+          qrTitle.textContent = t.name;
+          qrImg.src = `https://qrserver.com{deepLink}`;
+          qrModal.classList.add("open");
+        });
+      });
+    }
+    document.getElementById("closeQrBtn").addEventListener("click", () => {
+      qrModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.getAttribute("data-target")).classList.add("active");
+      });
+    });
+
+    const roleToggleBtn = document.getElementById("roleToggleBtn");
+    const priestPanel = document.getElementById("priestPanel");
+    roleToggleBtn.addEventListener("click", () => {
+      const isOpen = priestPanel.style.display === "block";
+      priestPanel.style.display = isOpen ? "none" : "block";
+      roleToggleBtn.classList.toggle("active", !isOpen);
+      if (!isOpen) {
+        document.querySelector('[data-target="sec-schedule"]').click();
+        showToast("Включён режим настоятеля");
+      }
+    });
+
+    document.getElementById("saveSchedBtn").addEventListener("click", () => {
+      const id = priestTempleSelect.value;
+      const newTime = document.getElementById("priestTimeInput").value.trim();
+      if (!newTime) {
+        showToast("Введите время службы");
+        return;
+      }
+      const target = temples.find(t => t.id === id);
+      if (target) {
+        target.schedule = newTime;
+        localStorage.setItem("kineshma_temples_v1", JSON.stringify(temples));
+        renderAll();
+        document.getElementById("priestTimeInput").value = "";
+        showToast("Расписание храма обновлено!");
+      }
+    });
+
+    let noteType = "О здравии";
+    const btnHealth = document.getElementById("btnHealth");
+    const btnRepose = document.getElementById("btnRepose");
+
+    btnHealth.addEventListener("click", () => {
+      noteType = "О здравии";
+      btnHealth.classList.add("active");
+      btnRepose.classList.remove("active");
+    });
+    btnRepose.addEventListener("click", () => {
+      noteType = "О упокоении";
+      btnRepose.classList.add("active");
+      btnHealth.classList.remove("active");
+    });
+
+    document.getElementById("sendNoteBtn").addEventListener("click", () => {
+      const names = document.getElementById("noteNames").value.trim();
+      const templeName = noteTempleSelect.options[noteTempleSelect.selectedIndex].text;
+      const treba = document.getElementById("noteTreba").value;
+
+      if (!names) {
+        showToast("Впишите хотя бы одно имя");
+        return;
+      }
+
+      const payload = {
+        action: "note",
+        type: noteType,
+        temple: templeName,
+        treba: treba,
+        names: names
+      };
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+        window.Telegram.WebApp.sendData(JSON.stringify(payload));
+      } else {
+        showToast(`Записка (${noteType}) сформирована для: ${templeName}`);
+        document.getElementById("noteNames").value = "";
+      }
+    });
+
+    document.getElementById("sendQuestionBtn").addEventListener("click", () => {
+      const q = document.getElementById("questionText").value.trim();
+      if (!q) {
+        showToast("Напишите текст вопроса");
+        return;
+      }
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+        window.Telegram.WebApp.sendData(JSON.stringify({ action: "question", text: q }));
+      } else {
+        showToast("Ваш вопрос принят и передан дежурному священнику!");
+        document.getElementById("questionText").value = "";
+      }
+    });
+
+    const now = new Date();
+    const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+    document.getElementById("todayCalendar").textContent =
+      "Сегодня: " + now.toLocaleDateString("ru-RU", options) + ". Рекомендуется уточнять время Литургии в выбранном храме.";
+
+    renderAll();
+
+    if (window.location.hash) {
+      const el = document.querySelector(window.location.hash);
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 300);
+      }
+    }
+  </script>
+</body>
+</html>
+
